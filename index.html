@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>أرشيف الملفات بقفل النمط</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #111827; color: #f9fafb; margin: 0; padding: 20px; }
+    .card { max-width: 460px; margin: auto; background: #1f2937; padding: 20px; border-radius: 12px; }
+    .grid { display: grid; grid-template-columns: repeat(3, 72px); gap: 16px; justify-content: center; margin: 20px 0; }
+    .dot { width: 72px; height: 72px; border-radius: 50%; background: #374151; border: 2px solid #60a5fa; color: #fff; font-size: 18px; cursor: pointer; }
+    .dot.active { background: #2563eb; }
+    button { width: 100%; padding: 10px; margin-top: 8px; border: none; border-radius: 8px; background: #3b82f6; color: #fff; font-size: 15px; cursor: pointer; }
+    input, textarea { width: 100%; padding: 10px; margin-top: 8px; border-radius: 8px; border: 1px solid #4b5563; background: #111827; color: #fff; box-sizing: border-box; }
+    .item { background: #111827; padding: 10px; border-radius: 8px; margin-top: 8px; }
+    .msg { color: #93c5fd; min-height: 22px; text-align: center; }
+  </style>
+</head>
+<body>
+  <div class="card" id="lockScreen">
+    <h2>قفل النمط للأرشيف</h2>
+    <p class="msg" id="lockMsg">اختر 4 نقاط أو أكثر كنمط ثم اضغط تأكيد</p>
+    <div class="grid" id="grid"></div>
+    <button onclick="confirmPattern()">تأكيد النمط / فتح</button>
+    <button onclick="resetPattern()" style="background:#4b5563;">مسح النمط الحالي</button>
+  </div>
+
+  <div class="card" id="vaultScreen" style="display:none;">
+    <h2>خزنة الأرشيف</h2>
+    <input id="docTitle" type="text" placeholder="عنوان الملف أو السجل" />
+    <textarea id="docNote" rows="3" placeholder="ملاحظة أو تفاصيل الملف"></textarea>
+    <button onclick="addRecord()">حفظ في الأرشيف</button>
+    <div id="records"></div>
+    <button onclick="lockVault()" style="background:#dc2626; margin-top:16px;">قفل الخزنة</button>
+  </div>
+
+  <script>
+    let seq = [];
+    const grid = document.getElementById('grid');
+    for (let i = 1; i <= 9; i++) {
+      const btn = document.createElement('button');
+      btn.className = 'dot';
+      btn.textContent = i;
+      btn.onclick = () => pickDot(i, btn);
+      grid.appendChild(btn);
+    }
+    function pickDot(n, btn) {
+      if (seq.includes(n)) return;
+      seq.push(n);
+      btn.classList.add('active');
+      document.getElementById('lockMsg').textContent = 'النمط الحالي: ' + seq.join(' - ');
+    }
+    function resetPattern() {
+      seq = [];
+      document.querySelectorAll('.dot').forEach(d => d.classList.remove('active'));
+      document.getElementById('lockMsg').textContent = 'تم مسح النمط، اختر نقاطاً جديدة';
+    }
+    function confirmPattern() {
+      if (seq.length < 4) {
+        document.getElementById('lockMsg').textContent = 'اختر 4 نقاط على الأقل';
+        return;
+      }
+      const entered = seq.join('-');
+      const saved = localStorage.getItem('vault_pattern');
+      if (!saved) {
+        localStorage.setItem('vault_pattern', entered);
+        openVault();
+      } else if (saved === entered) {
+        openVault();
+      } else {
+        document.getElementById('lockMsg').textContent = 'النمط غير مطابق، أعد المحاولة';
+        resetPattern();
+      }
+    }
+    function openVault() {
+      resetPattern();
+      document.getElementById('lockScreen').style.display = 'none';
+      document.getElementById('vaultScreen').style.display = 'block';
+      renderRecords();
+    }
+    function lockVault() {
+      document.getElementById('vaultScreen').style.display = 'none';
+      document.getElementById('lockScreen').style.display = 'block';
+      document.getElementById('lockMsg').textContent = 'أدخل النمط لفتح الخزنة';
+    }
+    function addRecord() {
+      const title = document.getElementById('docTitle').value.trim();
+      const note = document.getElementById('docNote').value.trim();
+      if (!title) return;
+      const list = JSON.parse(localStorage.getItem('vault_records') || '[]');
+      list.unshift({ title, note, date: new Date().toLocaleString('ar') });
+      localStorage.setItem('vault_records', JSON.stringify(list));
+      document.getElementById('docTitle').value = '';
+      document.getElementById('docNote').value = '';
+      renderRecords();
+    }
+    function renderRecords() {
+      const box = document.getElementById('records');
+      const list = JSON.parse(localStorage.getItem('vault_records') || '[]');
+      box.innerHTML = list.map(r => `<div class="item"><strong>${r.title}</strong><p>${r.note}</p><small>${r.date}</small></div>`).join('');
+    }
+  </script>
+</body>
+</html>

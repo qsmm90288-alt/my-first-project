@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0b0f17" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="حاسبة الطاقة الشمسية" />
+  <title>حاسبة الطاقة الشمسية — 12V / 24V / 48V</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-page: #070a10;
+      --bg-card: #111622;
+      --bg-card-alt: #161d2d;
+      --bg-input: #0b0f19;
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --border-gold: rgba(245, 185, 66, 0.35);
+      --gold: #f5b942;
+      --gold-soft: rgba(245, 185, 66, 0.14);
+      --emerald: #22c55e;
+      --emerald-soft: rgba(34, 197, 94, 0.14);
+      --amber: #f59e0b;
+      --danger: #ef4444;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0 0 92px 0;
+      font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top, #131c31 0%, var(--bg-page) 60%);
+      color: var(--text-main);
+      min-height: 100vh;
+    }
+
+    .app-container {
+      max-width: 540px;
+      margin: 0 auto;
+      padding: 14px 14px 24px;
+    }
+
+    .hero-card {
+      background: linear-gradient(145deg, #172033 0%, #0e131f 100%);
+      border: 1px solid var(--border-gold);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      margin-bottom: 14px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+    }
+
+    .hero-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--gold-soft);
+      color: var(--gold);
+      border: 1px solid var(--border-gold);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .btn-reset {
+      background: rgba(239, 68, 68, 0.14);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      border-radius: 10px;
+      padding: 6px 14px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+
+    .btn-reset:active {
+      transform: scale(0.97);
+    }
+
+    .hero-title {
+      margin: 0 0 6px;
+      font-size: 24px;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .hero-sub {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    .install-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--emerald-soft);
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+      margin-top: 12px;
+    }
+
+    .install-banner.show {
+      display: flex;
+    }
+
+    .btn-install {
+      background: var(--emerald);
+      color: #052e16;
+      border: none;
+      border-radius: 10px;
+      padding: 7px 14px;
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .section-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--gold);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .step-tag {
+      font-size: 12px;
+      color: var(--text-muted);
+      background: var(--bg-card-alt);
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    @media (max-width: 420px) {
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field label {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #cbd5e1;
+    }
+
+    .field input,
+    .field select {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: var(--radius-md);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 700;
+      padding: 10px 12px;
+      outline: none;
+      transition: border-color 0.2s ease;
+    }
+
+    .field input:focus,
+    .field select:focus {
+      border-color: var(--gold);
+    }
+
+    .quick-summary {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .mini-box {
+      background: var(--bg-card-alt);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 10px;
+      text-align: center;
+    }
+
+    .mini-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .mini-val {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--gold);
+    }
+
+    .load-item {
+      background: var(--bg-card-alt);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      margin-bottom: 10px;
+      transition: opacity 0.2s ease, border-color 0.2s ease;
+    }
+
+    .load-item.disabled {
+      opacity: 0.55;
+    }
+
+    .load-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .load-name {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .load-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .toggle-btn {
+      border: none;
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .toggle-on {
+      background: var(--emerald-soft);
+      color: #86efac;
+      border: 1px solid rgba(34, 197, 94, 0.35);
+    }
+
+    .toggle-off {
+      background: rgba(148, 163, 184, 0.16);
+      color: #cbd5e1;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+    }
+
+    .del-btn {
+      background: rgba(239, 68, 68, 0.14);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      border-radius: 8px;
+      padding: 5px 9px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .add-load-box {
+      background: var(--bg-input);
+      border: 1px dashed rgba(245, 185, 66, 0.4);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      margin-top: 12px;
+    }
+
+    .btn-add {
+      width: 100%;
+      margin-top: 10px;
+      background: var(--gold);
+      color: #111827;
+      border: none;
+      border-radius: var(--radius-md);
+      padding: 10px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .report-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 0;
+      border-bottom: 1px solid var(--border-subtle);
+      gap: 10px;
+    }
+
+    .report-row:last-child {
+      border-bottom: none;
+    }
+
+    .report-key {
+      font-size: 13.5px;
+      color: #cbd5e1;
+      font-weight: 600;
+    }
+
+    .report-val {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: #ffffff;
+      text-align: left;
+    }
+
+    .status-box {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      line-height: 1.65;
+      font-weight: 600;
+    }
+
+    .status-ok {
+      background: var(--emerald-soft);
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      color: #dcfce7;
+    }
+
+    .status-warn {
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.38);
+      color: #fef3c7;
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(13, 18, 30, 0.96);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border-subtle);
+      z-index: 50;
+    }
+
+    .bottom-nav-inner {
+      max-width: 540px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding: 6px 8px;
+      gap: 6px;
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 8px 4px;
+      border-radius: 12px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      transition: 0.2s ease;
+    }
+
+    .nav-btn.active {
+      background: var(--gold-soft);
+      color: var(--gold);
+    }
+
+    .saved-toast {
+      position: fixed;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-80px);
+      background: #14532d;
+      color: #f0fdf4;
+      border: 1px solid rgba(74, 222, 128, 0.45);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      z-index: 100;
+      transition: transform 0.25s ease;
+      pointer-events: none;
+    }
+
+    .saved-toast.show {
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div id="toast" class="saved-toast">تم حفظ التعديلات تلقائياً</div>
+
+  <div class="app-container">
+    <div class="hero-card">
+      <div class="hero-top">
+        <span class="badge">☀️ تطبيق الطاقة الشمسية • 12V / 24V / 48V</span>
+        <button type="button" class="btn-reset" onclick="resetAll()">تصفير</button>
+      </div>
+      <h1 class="hero-title">حاسبة الطاقة الشمسية</h1>
+      <p class="hero-sub">احسب الاستهلاك، استقلالية البطارية، الفيوز، والتكلفة بسهولة من تلفونك.</p>
+
+      <div id="installBanner" class="install-banner">
+        <span style="font-size: 12.5px; font-weight: 700; color: #dcfce7;">ثبّت التطبيق على الشاشة الرئيسية لفتح سريع</span>
+        <button type="button" id="installBtn" class="btn-install">تثبيت الآن</button>
+      </div>
+    </div>
+
+    <section id="tab-system" class="tab-panel active">
+      <div class="section-card">
+        <div class="section-header">
+          <h2 class="section-title">🔋 إعدادات النظام والتكلفة</h2>
+          <span class="step-tag">الخطوة 1</span>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="batteryVoltage">فولت البطارية (V)</label>
+            <select id="batteryVoltage" onchange="onInputChange()">
+              <option value="12" selected>12V (قياسي)</option>
+              <option value="24">24V</option>
+              <option value="48">48V</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="batteryAh">سعة البطارية (Ah)</label>
+            <input type="number" id="batteryAh" value="120" min="1" step="1" oninput="onInputChange()" />
+          </div>
+
+          <div class="field">
+            <label for="dod">نسبة الاستفادة (0.5 = 50%)</label>
+            <input type="number" id="dod" value="0.5" min="0.1" max="1" step="0.05" oninput="onInputChange()" />
+          </div>
+
+          <div class="field">
+            <label for="sunHours">ساعات الذروة الشمسية</label>
+            <input type="number" id="sunHours" value="5" min="1" max="14" step="0.5" oninput="onInputChange()" />
+          </div>
+
+          <div class="field">
+            <label for="panelWatts">إجمالي واط الألواح (W)</label>
+            <input type="number" id="panelWatts" value="200" min="0" step="10" oninput="onInputChange()" />
+          </div>
+
+          <div class="field">
+            <label for="inverterWatts">أقصى قدرة إنفرتر (W)</label>
+            <input type="number" id="inverterWatts" value="1000" min="0" step="50" oninput="onInputChange()" />
+          </div>
+
+          <div class="field">
+            <label for="wattPrice">سعر الواط للوح (اختياري)</label>
+            <input type="number" id="wattPrice" value="0" min="0" step="any" oninput="onInputChange()" />
+          </div>
+
+          <div class="field">
+            <label for="batteryCost">إجمالي سعر البطاريات</label>
+            <input type="number" id="batteryCost" value="0" min="0" step="any" oninput="onInputChange()" />
+          </div>
+        </div>
+
+        <div class="quick-summary">
+          <div class="mini-box">
+            <div class="mini-label">الاستهلاك اليومي</div>
+            <div class="mini-val" id="quickWh">0 Wh</div>
+          </div>
+          <div class="mini-box">
+            <div class="mini-label">استقلالية البطارية</div>
+            <div class="mini-val" id="quickAutonomy">0.0 يوم</div>
+          </div>
+          <div class="mini-box">
+            <div class="mini-label">التوليد الشمسي</div>
+            <div class="mini-val" id="quickGen">0 Wh</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-loads" class="tab-panel">
+      <div class="section-card">
+        <div class="section-header">
+          <h2 class="section-title">⚡ الأحمال والأجهزة المنزلية</h2>
+          <span class="step-tag">الخطوة 2</span>
+        </div>
+
+        <div id="loadsList"></div>
+
+        <div class="add-load-box">
+          <div style="font-size: 13px; font-weight: 800; color: var(--gold); margin-bottom: 8px;">+ إضافة جهاز جديد</div>
+          <div class="grid-2">
+            <div class="field">
+              <label for="newLoadName">اسم الجهاز</label>
+              <input type="text" id="newLoadName" placeholder="مثال: شاحن هاتف" />
+            </div>
+            <div class="field">
+              <label for="newLoadWatts">القدرة (W)</label>
+              <input type="number" id="newLoadWatts" placeholder="25" min="1" />
+            </div>
+            <div class="field" style="grid-column: span 2;">
+              <label for="newLoadHours">ساعات التشغيل اليومية (h)</label>
+              <input type="number" id="newLoadHours" placeholder="3" min="0.1" step="0.5" />
+            </div>
+          </div>
+          <button type="button" class="btn-add" onclick="addLoad()">إضافة إلى الأحمال</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-report" class="tab-panel">
+      <div class="section-card">
+        <div class="section-header">
+          <h2 class="section-title">📊 التقرير الفني والتكلفة</h2>
+          <span class="step-tag">الخطوة 3</span>
+        </div>
+
+        <div class="report-row">
+          <span class="report-key">إجمالي القدرة النشطة (W)</span>
+          <span class="report-val" id="repActiveWatts">0 W</span>
+        </div>
+        <div class="report-row">
+          <span class="report-key">إجمالي الاستهلاك اليومي (Wh / kWh)</span>
+          <span class="report-val" id="repDailyWh">0 Wh</span>
+        </div>
+        <div class="report-row">
+          <span class="report-key">الطاقة المتاحة للاستخدام في البطارية</span>
+          <span class="report-val" id="repUsableWh">0 Wh</span>
+        </div>
+        <div class="report-row">
+          <span class="report-key">مدة الاستقلالية بالبطارية فقط</span>
+          <span class="report-val" id="repAutonomy">0.0 يوم</span>
+        </div>
+        <div class="report-row">
+          <span class="report-key">التوليد الشمسي اليومي المتوقع</span>
+          <span class="report-val" id="repSolarGen">0 Wh</span>
+        </div>
+        <div class="report-row">
+          <span class="report-key">تيار البطارية المقترح للفيوز (×1.25)</span>
+          <span class="report-val" id="repFuseAmps">0.0 A</span>
+        </div>
+        <div class="report-row">
+          <span class="report-key">تكلفة الألواح الشمسية</span>
+          <span class="report-val" id="repPanelsCost">0</span>
+        </div>
+        <div class="report-row">
+          <span class="report-key">إجمالي التكلفة التقديرية</span>
+          <span class="report-val" id="repTotalCost" style="color: var(--gold);">0</span>
+        </div>
+
+        <div id="systemAdvice" class="status-box status-ok"></div>
+      </div>
+    </section>
+  </div>
+
+  <nav class="bottom-nav">
+    <div class="bottom-nav-inner">
+      <button type="button" class="nav-btn active" data-tab="system" onclick="switchTab('system')">
+        <span>🔋</span>
+        <span>النظام</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="loads" onclick="switchTab('loads')">
+        <span>⚡</span>
+        <span>الأحمال</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="report" onclick="switchTab('report')">
+        <span>📊</span>
+        <span>التقرير</span>
+      </button>
+    </div>
+  </nav>
+
+  <script>
+    const STORAGE_KEY = "solar_calc_pro_state_v1";
+
+    const DEFAULT_STATE = {
+      batteryVoltage: 12,
+      batteryAh: 120,
+      dod: 0.5,
+      sunHours: 5,
+      panelWatts: 200,
+      inverterWatts: 1000,
+      wattPrice: 0,
+      batteryCost: 0,
+      loads: [
+        { id: 1, name: "إضاءة منزلية (LED)", watts: 40, hours: 6, enabled: true },
+        { id: 2, name: "مروحة", watts: 65, hours: 8, enabled: true },
+        { id: 3, name: "ثلاجة صغيرة / DC", watts: 110, hours: 10, enabled: true }
+      ]
+    };
+
+    let state = loadState();
+    let toastTimer = null;
+    let deferredPrompt = null;
+
+    // PWA Manifest via Data URL
+    (function setupManifest() {
+      const manifest = {
+        name: "حاسبة الطاقة الشمسية",
+        short_name: "طاقة شمسية",
+        description: "احسب الاستهلاك، استقلالية البطارية، الفيوز، والتكلفة بسهولة من تلفونك.",
+        lang: "ar",
+        dir: "rtl",
+        start_url: "./",
+        display: "standalone",
+        background_color: "#070a10",
+        theme_color: "#0b0f17",
+        icons: [
+          {
+            src: "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="42" fill="#111827"/><circle cx="96" cy="96" r="42" fill="#f5b942"/><g stroke="#f5b942" stroke-width="10" stroke-linecap="round"><line x1="96" y1="18" x2="96" y2="38"/><line x1="96" y1="154" x2="96" y2="174"/><line x1="18" y1="96" x2="38" y2="96"/><line x1="154" y1="96" x2="174" y2="96"/><line x1="41" y1="41" x2="55" y2="55"/><line x1="137" y1="137" x2="151" y2="151"/><line x1="151" y1="41" x2="137" y2="55"/><line x1="55" y1="137" x2="41" y2="151"/></g></svg>'),
+            sizes: "192x192",
+            type: "image/svg+xml"
+          }
+        ]
+      };
+      const link = document.createElement("link");
+      link.rel = "manifest";
+      link.href = "data:application/manifest+json;charset=utf-8," + encodeURIComponent(JSON.stringify(manifest));
+      document.head.appendChild(link);
+    })();
+
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      const banner = document.getElementById("installBanner");
+      if (banner) banner.classList.add("show");
+    });
+
+    document.addEventListener("DOMContentLoaded", () => {
+      const installBtn = document.getElementById("installBtn");
+      if (installBtn) {
+        installBtn.addEventListener("click", async () => {
+          if (!deferredPrompt) return;
+          deferredPrompt.prompt();
+          await deferredPrompt.userChoice;
+          deferredPrompt = null;
+          document.getElementById("installBanner").classList.remove("show");
+        });
+      }
+      syncInputsFromState();
+      renderLoads();
+      recalculate();
+    });
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
+        const parsed = JSON.parse(raw);
+        return {
+          ...JSON.parse(JSON.stringify(DEFAULT_STATE)),
+          ...parsed,
+          loads: Array.isArray(parsed.loads) && parsed.loads.length ? parsed.loads : JSON.parse(JSON.stringify(DEFAULT_STATE.loads))
+        };
+      } catch (_) {
+        return JSON.parse(JSON.stringify(DEFAULT_STATE));
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        showToast();
+      } catch (_) {}
+    }
+
+    function showToast() {
+      const el = document.getElementById("toast");
+      if (!el) return;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 1300);
+    }
+
+    function syncInputsFromState() {
+      document.getElementById("batteryVoltage").value = state.batteryVoltage;
+      document.getElementById("batteryAh").value = state.batteryAh;
+      document.getElementById("dod").value = state.dod;
+      document.getElementById("sunHours").value = state.sunHours;
+      document.getElementById("panelWatts").value = state.panelWatts;
+      document.getElementById("inverterWatts").value = state.inverterWatts;
+      document.getElementById("wattPrice").value = state.wattPrice;
+      document.getElementById("batteryCost").value = state.batteryCost;
+    }
+
+    function onInputChange() {
+      state.batteryVoltage = Math.max(1, Number(document.getElementById("batteryVoltage").value) || 12);
+      state.batteryAh = Math.max(0, Number(document.getElementById("batteryAh").value) || 0);
+      state.dod = Math.min(1, Math.max(0.05, Number(document.getElementById("dod").value) || 0.5));
+      state.sunHours = Math.max(0, Number(document.getElementById("sunHours").value) || 0);
+      state.panelWatts = Math.max(0, Number(document.getElementById("panelWatts").value) || 0);
+      state.inverterWatts = Math.max(0, Number(document.getElementById("inverterWatts").value) || 0);
+      state.wattPrice = Math.max(0, Number(document.getElementById("wattPrice").value) || 0);
+      state.batteryCost = Math.max(0, Number(document.getElementById("batteryCost").value) || 0);
+      saveState();
+      recalculate();
+    }
+
+    function renderLoads() {
+      const container = document.getElementById("loadsList");
+      container.innerHTML = "";
+
+      state.loads.forEach((item) => {
+        const div = document.createElement("div");
+        div.className = "load-item" + (item.enabled ? "" : " disabled");
+        div.innerHTML = `
+          <div class="load-top">
+            <span class="load-name">${escapeHtml(item.name)}</span>
+            <div class="load-actions">
+              <button type="button" class="toggle-btn ${item.enabled ? "toggle-on" : "toggle-off"}" onclick="toggleLoad(${item.id})">
+                ${item.enabled ? "مفعل" : "متوقف"}
+              </button>
+              <button type="button" class="del-btn" onclick="deleteLoad(${item.id})">حذف</button>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label>القدرة (W)</label>
+              <input type="number" min="0" value="${item.watts}" oninput="updateLoadField(${item.id}, 'watts', this.value)" />
+            </div>
+            <div class="field">
+              <label>ساعات التشغيل (h)</label>
+              <input type="number" min="0" step="0.5" value="${item.hours}" oninput="updateLoadField(${item.id}, 'hours', this.value)" />
+            </div>
+          </div>
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    function toggleLoad(id) {
+      const target = state.loads.find((l) => l.id === id);
+      if (!target) return;
+      target.enabled = !target.enabled;
+      saveState();
+      renderLoads();
+      recalculate();
+    }
+
+    function deleteLoad(id) {
+      state.loads = state.loads.filter((l) => l.id !== id);
+      saveState();
+      renderLoads();
+      recalculate();
+    }
+
+    function updateLoadField(id, field, val) {
+      const target = state.loads.find((l) => l.id === id);
+      if (!target) return;
+      target[field] = Math.max(0, Number(val) || 0);
+      saveState();
+      recalculate();
+    }
+
+    function addLoad() {
+      const nameInput = document.getElementById("newLoadName");
+      const wattsInput = document.getElementById("newLoadWatts");
+      const hoursInput = document.getElementById("newLoadHours");
+
+      const name = (nameInput.value || "").trim() || "جهاز إضافي";
+      const watts = Math.max(1, Number(wattsInput.value) || 20);
+      const hours = Math.max(0.1, Number(hoursInput.value) || 1);
+
+      state.loads.push({
+        id: Date.now(),
+        name,
+        watts,
+        hours,
+        enabled: true
+      });
+
+      nameInput.value = "";
+      wattsInput.value = "";
+      hoursInput.value = "";
+
+      saveState();
+      renderLoads();
+      recalculate();
+    }
+
+    function recalculate() {
+      const activeLoads = state.loads.filter((l) => l.enabled);
+      const activeWatts = activeLoads.reduce((sum, l) => sum + (Number(l.watts) || 0), 0);
+      const dailyWh = activeLoads.reduce((sum, l) => sum + ((Number(l.watts) || 0) * (Number(l.hours) || 0)), 0);
+
+      const totalBatteryWh = state.batteryAh * state.batteryVoltage;
+      const usableBatteryWh = totalBatteryWh * state.dod;
+      const autonomyDays = dailyWh > 0 ? usableBatteryWh / dailyWh : 0;
+
+      // 80% system efficiency estimate for solar generation
+      const solarGenWh = state.panelWatts * state.sunHours * 0.8;
+      const fuseAmps = state.batteryVoltage > 0 ? ((activeWatts / state.batteryVoltage) * 1.25) : 0;
+
+      const panelsCost = state.panelWatts * state.wattPrice;
+      const totalCost = panelsCost + state.batteryCost;
+
+      document.getElementById("quickWh").textContent = `${Math.round(dailyWh)} Wh`;
+      document.getElementById("quickAutonomy").textContent = `${autonomyDays.toFixed(1)} يوم`;
+      document.getElementById("quickGen").textContent = `${Math.round(solarGenWh)} Wh`;
+
+      document.getElementById("repActiveWatts").textContent = `${Math.round(activeWatts)} W`;
+      document.getElementById("repDailyWh").textContent = `${Math.round(dailyWh)} Wh (${(dailyWh / 1000).toFixed(2)} kWh)`;
+      document.getElementById("repUsableWh").textContent = `${Math.round(usableBatteryWh)} Wh`;
+      document.getElementById("repAutonomy").textContent = `${autonomyDays.toFixed(2)} يوم`;
+      document.getElementById("repSolarGen").textContent = `${Math.round(solarGenWh)} Wh`;
+      document.getElementById("repFuseAmps").textContent = `${fuseAmps.toFixed(1)} A`;
+      document.getElementById("repPanelsCost").textContent = formatNum(panelsCost);
+      document.getElementById("repTotalCost").textContent = formatNum(totalCost);
+
+      const adviceEl = document.getElementById("systemAdvice");
+      const warnings = [];
+      if (state.inverterWatts > 0 && activeWatts > state.inverterWatts) {
+        warnings.push(`القدرة النشطة (${Math.round(activeWatts)}W) تتجاوز قدرة الإنفرتر (${state.inverterWatts}W).`);
+      }
+      if (dailyWh > solarGenWh && solarGenWh > 0) {
+        warnings.push(`الاستهلاك اليومي (${Math.round(dailyWh)}Wh) أعلى من التوليد الشمسي المتوقع (${Math.round(solarGenWh)}Wh).`);
+      }
+
+      if (warnings.length) {
+        adviceEl.className = "status-box status-warn";
+        adviceEl.textContent = "⚠️ ملاحظات فنية: " + warnings.join(" ");
+      } else {
+        adviceEl.className = "status-box status-ok";
+        adviceEl.textContent = "✅ النظام متوازن فنياً ضمن الحدود المحددة للإنفرتر والتوليد الشمسي.";
+      }
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll(".tab-panel").forEach((el) => el.classList.remove("active"));
+      document.querySelectorAll(".nav-btn").forEach((el) => el.classList.remove("active"));
+
+      const panel = document.getElementById("tab-" + tabName);
+      const btn = document.querySelector(`.nav-btn[data-tab="${tabName}"]`);
+      if (panel) panel.classList.add("active");
+      if (btn) btn.classList.add("active");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function resetAll() {
+      state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      saveState();
+      syncInputsFromState();
+      renderLoads();
+      recalculate();
+    }
+
+    function formatNum(num) {
+      return Number(num || 0).toLocaleString("en-US", { maximumFractionDigits: 2 });
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+  </script>
+</body>
+</html>
